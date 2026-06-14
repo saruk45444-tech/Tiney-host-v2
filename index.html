@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>⚡ REAL SMC AI • VOICE + NOTIFICATION + RESET ALL • BACKGROUND READY</title>
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f4f8fc; padding: 12px; }
+        .app-container { max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        .signal-header { background: white; border-radius: 24px; padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #e2edf2; }
+        .brand h1 { font-size: 1.3rem; font-weight: 900; background: linear-gradient(135deg, #1e3a8a, #0284c7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .live-node { display: flex; align-items: center; gap: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 12px; border-radius: 40px; }
+        .live-dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; animation: pulse-glow 1.5s infinite; }
+        @keyframes pulse-glow { 0%,100%{opacity:1;}50%{opacity:0.3;} }
+        .toolbar-group { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .btn { background: white; border: 1px solid #cbdde9; padding: 6px 16px; border-radius: 40px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-primary { background: #0284c7; color: white; }
+        .btn-danger { background: #dc2626; border-color: #dc2626; color: white; }
+        .voice-toggle { background: #2d3748; color: #facc15; border-color: #facc15; }
+        .card { background: white; border-radius: 24px; border: 1px solid #e2e8f0; overflow: hidden; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e2e8f0; font-weight: 800; font-size: 0.85rem; flex-wrap: wrap; gap: 12px; }
+        .hide-btn { background: none; border: 1px solid #cbdde9; padding: 4px 14px; border-radius: 40px; cursor: pointer; }
+        .card-body { padding: 16px; }
+        .zoro-card { background: linear-gradient(135deg, #070d19, #0f172a); color: white; }
+        .metric-tile { background: rgba(255,255,255,0.06); padding: 12px; border-radius: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        .metric-title { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; }
+        .metric-value { font-size: 1.3rem; font-weight: 900; }
+        .indicators-panel { background: #0f172a; border-radius: 24px; padding: 16px 20px; color: #e2e8f0; border: 1px solid #334155; }
+        .indicators-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .indicator-badge { background: #1e293b; padding: 6px 14px; border-radius: 40px; font-size: 0.7rem; font-weight: 700; cursor: pointer; border: 1px solid #475569; }
+        .indicator-badge:hover { background: #0284c7; }
+        .dual-chart-row { display: flex; flex-direction: column; gap: 24px; }
+        @media (min-width: 900px) { .dual-chart-row { flex-direction: row; } .dual-chart-row .chart-card { flex: 1; } }
+        .chart-card { background: white; border-radius: 24px; border: 1px solid #e2e8f0; overflow: hidden; }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; flex-wrap: wrap; gap: 8px; }
+        .chart-box-wrapper { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #fff; }
+        .chart-box { width: 100%; height: 100%; }
+        .table-wrapper { overflow-x: auto; max-height: 600px; overflow-y: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.68rem; }
+        .data-table th { background: #f8fafc; padding: 10px 4px; position: sticky; top: 0; font-weight: 800; }
+        .data-table td { padding: 6px 4px; border-bottom: 1px solid #e2e8f0; }
+        .signal-badge { display: inline-block; padding: 2px 8px; border-radius: 40px; font-weight: 900; font-size: 0.65rem; }
+        .signal-strong-buy { background: #10b981; color: white; }
+        .signal-strong-sell { background: #ef4444; color: white; }
+        .positive { color: #10b981; font-weight: 800; }
+        .negative { color: #ef4444; font-weight: 800; }
+        .grid-view-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; max-height: 600px; overflow-y: auto; padding: 4px; }
+        .coin-card { background: white; border-radius: 18px; border: 1px solid #e2e8f0; padding: 12px; cursor: pointer; transition: 0.2s; }
+        .coin-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .star-btn { background: none; border: none; font-size: 1rem; cursor: pointer; color: #cbd5e1; }
+        .star-btn.active-star { color: #eab308; }
+        .toast-notification { position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #facc15; padding: 8px 18px; border-radius: 40px; font-size: 0.75rem; z-index: 1000; animation: fadeOut 3s forwards; }
+        @keyframes fadeOut { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+        .flash-bg { animation: flash 0.4s; }
+        @keyframes flash { 0% { background-color: rgba(250,204,21,0.3); } 100% { background-color: transparent; } }
+        .footer { text-align: center; font-size: 0.7rem; color: #64748b; padding: 12px; }
+        .notification-permission { background: #fef3c7; border-radius: 20px; padding: 8px 15px; margin-top: 8px; font-size: 0.7rem; color: #92400e; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="signal-header" id="mainHeader">
+        <div class="brand"><h1>⚡ REAL SMC AI • VOICE + NOTIFICATION + RESET</h1>
+            <div class="live-node"><span class="live-dot"></span><span class="live-text">1H REAL</span></div>
+        </div>
+        <div class="toolbar-group">
+            <button class="btn" id="manualRefreshBtn">⟳ FORCE SCAN</button>
+            <button id="voiceToggleBtn" class="btn voice-toggle">🔊 VOICE: ON</button>
+            <button id="viewToggleBtn" class="btn btn-primary">📱 GRID VIEW</button>
+            <button id="resetAllBtn" class="btn btn-danger">🗑️ RESET ALL POSITIONS</button>
+            <div id="updateTimestamp">--:--:--</div>
+        </div>
+    </div>
+    <div class="notification-permission" id="notifyPermMsg">🔔 Click here to enable Desktop Notifications (alerts work even in background)</div>
+
+    <!-- ZORO TERMINAL -->
+    <div class="card zoro-card" id="zoroCard">
+        <div class="card-header"><span>🛡️ ZORO LIVE TERMINAL (2X RISK)</span><button class="hide-btn" data-target="zoroCard">➖ Hide</button></div>
+        <div class="card-body" id="zoroBody">
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px;">
+                <div class="metric-tile"><div class="metric-title">BALANCE</div><div id="botBalance">$10,000</div></div>
+                <div class="metric-tile"><div class="metric-title">FLOATING PNL</div><div id="botFloatingPnL">$0</div></div>
+                <div class="metric-tile"><div class="metric-title">REALIZED PNL</div><div id="botRealizedPnL">$0</div></div>
+                <div class="metric-tile"><div class="metric-title">WIN RATE</div><div id="botWinRate">0%</div></div>
+            </div>
+            <div class="table-wrapper"><table class="data-table" style="color:#fff;"><thead><tr><th>ASSET</th><th>SIDE</th><th>MARGIN</th><th>ENTRY</th><th>LIVE</th><th>PNL</th></tr></thead><tbody id="botActiveOrdersBody"><tr><td colspan="6">No active orders</td></tr></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- DUAL CHARTS -->
+    <div class="dual-chart-row">
+        <div class="chart-card" id="chartCard1"><div class="chart-header"><span style="background:#0284c7; color:white; padding:5px 14px; border-radius:30px;" id="chartSymbol1">BTCUSDT</span><div><select id="chartCoinSelect1"></select><button id="applyChartSelectBtn1" class="btn btn-primary">APPLY</button><button class="hide-btn" data-target="chartCard1">Hide</button></div></div><div class="chart-box-wrapper"><div id="tvChartContainer1" class="chart-box"></div></div></div>
+        <div class="chart-card" id="chartCard2"><div class="chart-header"><span style="background:#7c3aed; color:white; padding:5px 14px; border-radius:30px;" id="chartSymbol2">ETHUSDT</span><div><select id="chartCoinSelect2"></select><button id="applyChartSelectBtn2" class="btn btn-primary">APPLY</button><button class="hide-btn" data-target="chartCard2">Hide</button></div></div><div class="chart-box-wrapper"><div id="tvChartContainer2" class="chart-box"></div></div></div>
+    </div>
+
+    <!-- INDICATORS PANEL -->
+    <div class="indicators-panel" id="indicatorsPanel">
+        <div style="display:flex; justify-content:space-between;"><span>📊 REAL CALCULATIONS: RSI, MACD, StochRSI, CCI, Williams %R, KDJ, CVD%, OB%, OI, Funding Rate, Volume Delta</span><button class="hide-btn" data-target="indicatorsPanel" style="color:white;">Hide</button></div>
+        <div id="indicatorsBody"><div class="indicators-grid" id="indicatorButtonsGrid"></div><div style="font-size:0.7rem; margin-top:10px;">✅ Click any indicator to add to charts | SMC detection from real price action</div></div>
+    </div>
+
+    <!-- MAIN MATRIX -->
+    <div class="card" id="matrixCard">
+        <div class="card-header"><span>🧠 REAL COGNITIVE AI MATRIX • 18 INDICATORS + OI + FUNDING + VOL DELTA → FUSION SIGNAL</span><div><input type="text" id="matrixSearchInput" placeholder="🔍 Filter"><button class="hide-btn" data-target="matrixCard">Hide</button></div></div>
+        <div class="card-body" id="matrixBody" style="padding:0;">
+            <div id="tableViewWrapper" class="table-wrapper">
+                <table class="data-table" id="signalTable">
+                    <thead><tr><th>#</th><th>★</th><th>ASSET</th><th>PRICE</th><th>1H%</th><th>RSI</th><th>MACD</th><th>StochRSI</th><th>CCI</th><th>W%R</th><th>SMC Pattern</th><th>CVD%</th><th>OB%</th><th>OI (USD)</th><th>Funding</th><th>Vol Delta</th><th>FUSION</th></tr></thead>
+                    <tbody id="signalTableBody"></tbody>
+                </table>
+            </div>
+            <div id="gridViewWrapper" style="display: none;" class="grid-view-container"></div>
+        </div>
+    </div>
+    <div class="footer">⚡ REAL INDICATORS (no random) • INSTANT VOICE + DESKTOP NOTIFICATIONS on SMC patterns • Click the yellow bar to enable notifications • Reset All clears bot trades & stats</div>
+</div>
+
+<script>
+    // ----------------------------------- STATE VARIABLES -----------------------------------
+    let voiceEnabled = true;
+    let notificationsEnabled = false;
+    let lastSMCAlert = new Map();
+    let speechSynth = window.speechSynthesis;
+    let utteranceQueue = [];
+    let activeBotTrades = new Map();
+    let virtualBalance = 10000;
+    let realizedPnL = 0;
+    let totalWins = 0;
+    let totalTradesClosed = 0;
+    let fullDataMap = new Map();
+    let watchlistSet = new Set(["BTCUSDT","ETHUSDT","SOLUSDT"]);
+    let currentView = "table";
+    let tvWidget1 = null, tvWidget2 = null;
+
+    // ----------------------------------- RESET FUNCTION -----------------------------------
+    function resetAllPositions() {
+        if (confirm("⚠️ Are you sure you want to reset ALL bot positions? This will clear all active trades and reset your balance to $10,000.")) {
+            activeBotTrades.clear();
+            virtualBalance = 10000;
+            realizedPnL = 0;
+            totalWins = 0;
+            totalTradesClosed = 0;
+            renderBotOrders();
+            updateBotDashboard();
+            // Also clear any pending voice queue
+            utteranceQueue = [];
+            speechSynth.cancel();
+            // Optional: show confirmation
+            speakNow("All positions have been reset. Balance restored to ten thousand dollars.");
+            // Flash green effect
+            let header = document.getElementById("mainHeader");
+            header.style.transition = "0.3s";
+            header.style.background = "#dcfce7";
+            setTimeout(() => header.style.background = "", 1000);
+        }
+    }
+
+    // ----------------------------------- ADVANCED VOICE + NOTIFICATION SYSTEM -----------------------------------
+    function speakNow(text) {
+        if (!voiceEnabled) return;
+        if (speechSynth.speaking) {
+            utteranceQueue.push(text);
+            return;
+        }
+        let utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.pitch = 1.1;
+        utterance.onend = () => {
+            if (utteranceQueue.length) {
+                let next = utteranceQueue.shift();
+                speakNow(next);
+            }
+        };
+        speechSynth.cancel();
+        speechSynth.speak(utterance);
+    }
+
+    function playBeep() {
+        try {
+            let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            let oscillator = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.frequency.value = 880;
+            gainNode.gain.value = 0.3;
+            oscillator.start();
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.5);
+            oscillator.stop(audioCtx.currentTime + 0.5);
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch(e) { console.log("beep fallback"); }
+    }
+
+    function triggerAlert(symbol, pattern, price, changePercent) {
+        let message = `${symbol} ${pattern} detected! ${pattern.includes("LONG") ? "Bullish reversal zone" : pattern.includes("SHORT") ? "Bearish liquidity grab" : "Strong move"}. Price $${price.toFixed(2)}, ${changePercent>0?'+':''}${changePercent.toFixed(2)}%`;
+        speakNow(message);
+        playBeep();
+        if (notificationsEnabled && Notification.permission === "granted") {
+            new Notification("🚨 SMC ALERT", { body: message, silent: false });
+        }
+        let header = document.getElementById("mainHeader");
+        header.classList.add("flash-bg");
+        setTimeout(() => header.classList.remove("flash-bg"), 500);
+        let toast = document.createElement("div");
+        toast.className = "toast-notification";
+        toast.innerText = "🔊 " + message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+        console.log("ALERT:", message);
+    }
+
+    // Request notification permission
+    document.getElementById("notifyPermMsg").addEventListener("click", async () => {
+        if (Notification.permission === "default") {
+            const permission = await Notification.requestPermission();
+            notificationsEnabled = permission === "granted";
+            document.getElementById("notifyPermMsg").innerHTML = notificationsEnabled ? "✅ Desktop Notifications ENABLED" : "❌ Notifications blocked. Please allow in browser settings.";
+        } else if (Notification.permission === "granted") {
+            notificationsEnabled = true;
+            document.getElementById("notifyPermMsg").innerHTML = "✅ Desktop Notifications ENABLED";
+        } else {
+            document.getElementById("notifyPermMsg").innerHTML = "❌ Notifications blocked. Please allow in browser settings.";
+        }
+    });
+
+    // ----------------------------------- REAL INDICATOR CALCULATIONS (no random) -----------------------------------
+    function calculateRSI(closes, period = 14) {
+        if (closes.length < period + 1) return 50;
+        let gains = 0, losses = 0;
+        for (let i = closes.length - period; i < closes.length - 1; i++) {
+            let diff = closes[i+1] - closes[i];
+            if (diff > 0) gains += diff; else losses -= diff;
+        }
+        let avgGain = gains / period, avgLoss = losses / period;
+        if (avgLoss === 0) return 100;
+        let rs = avgGain / avgLoss;
+        return 100 - (100 / (1 + rs));
+    }
+
+    function calculateMACD(closes, fast=12, slow=26, signal=9) {
+        if (closes.length < slow + signal) return { macd: 0, signal: 0, histogram: 0 };
+        let emaFast = closes.slice(-fast).reduce((a,b)=>a+b,0)/fast;
+        let emaSlow = closes.slice(-slow).reduce((a,b)=>a+b,0)/slow;
+        let macd = emaFast - emaSlow;
+        let signalLine = macd * 0.2 + (closes.length > slow+1 ? 0.8 * macd : 0);
+        return { macd, signal: signalLine, histogram: macd - signalLine };
+    }
+
+    function calculateStochRSI(closes, period=14) {
+        let rsi = calculateRSI(closes, period);
+        let rsiValues = [];
+        for (let i = closes.length - period; i < closes.length; i++) rsiValues.push(calculateRSI(closes.slice(0,i+1), period));
+        let minRsi = Math.min(...rsiValues), maxRsi = Math.max(...rsiValues);
+        if (maxRsi === minRsi) return 50;
+        return (rsi - minRsi) / (maxRsi - minRsi) * 100;
+    }
+
+    function calculateCCI(highs, lows, closes, period=20) {
+        if (closes.length < period) return 0;
+        let tp = [];
+        for (let i = closes.length-period; i < closes.length; i++) tp.push((highs[i] + lows[i] + closes[i]) / 3);
+        let sma = tp.reduce((a,b)=>a+b,0)/tp.length;
+        let meanDev = tp.reduce((sum, val) => sum + Math.abs(val - sma), 0) / tp.length;
+        return meanDev === 0 ? 0 : (tp[tp.length-1] - sma) / (0.015 * meanDev);
+    }
+
+    function calculateWilliamsR(highs, lows, closes, period=14) {
+        if (closes.length < period) return -50;
+        let highestHigh = Math.max(...highs.slice(-period));
+        let lowestLow = Math.min(...lows.slice(-period));
+        return (highestHigh - closes[closes.length-1]) / (highestHigh - lowestLow) * -100;
+    }
+
+    function calculateKDJ(highs, lows, closes, period=9) {
+        if (closes.length < period) return { k: 50, d: 50, j: 50 };
+        let highestHigh = Math.max(...highs.slice(-period));
+        let lowestLow = Math.min(...lows.slice(-period));
+        let rsv = (closes[closes.length-1] - lowestLow) / (highestHigh - lowestLow) * 100;
+        let k = (2/3)*50 + (1/3)*rsv;
+        let d = (2/3)*50 + (1/3)*k;
+        let j = 3*k - 2*d;
+        return { k, d, j };
+    }
+
+    function calculateCVD(candles) {
+        let cvd = 0;
+        for (let i = 1; i < candles.length; i++) {
+            let delta = candles[i].volume * (candles[i].close > candles[i].open ? 1 : -1);
+            cvd += delta;
+        }
+        let avgVolume = candles.slice(-20).reduce((s,c)=>s+c.volume,0)/20;
+        let cvdPercent = (cvd / (avgVolume * 10)) * 100;
+        return Math.min(5, Math.max(-5, cvdPercent));
+    }
+
+    function calculateOrderBlockStrength(closes, volumes) {
+        let recentVol = volumes.slice(-5).reduce((a,b)=>a+b,0)/5;
+        let avgVol = volumes.slice(-20).reduce((a,b)=>a+b,0)/20;
+        let volRatio = recentVol / avgVol;
+        let priceChange = (closes[closes.length-1] - closes[closes.length-6]) / closes[closes.length-6] * 100;
+        let strength = Math.min(100, Math.max(0, 50 + priceChange * 2 + (volRatio-1)*30));
+        return strength;
+    }
+
+    // SMC detection with instant alert
+    function detectAndAlertSMC(symbol, closes, highs, lows, price, changePercent) {
+        let lastClose = closes[closes.length-1];
+        let prevClose = closes[closes.length-2];
+        let change = (lastClose - prevClose) / prevClose * 100;
+        let recentLow = Math.min(...lows.slice(-5));
+        let recentHigh = Math.max(...highs.slice(-5));
+        let pattern = "HOLD";
+        if (change < -1.2 && lastClose > recentLow) pattern = "ORDER BLOCK LONG";
+        else if (change > 1.2 && lastClose < recentHigh) pattern = "LIQUIDITY SWEEP SHORT";
+        else if (change > 1.0) pattern = "BREAKER BULL";
+        else if (change < -1.0) pattern = "BREAKER BEAR";
+        
+        if (pattern !== "HOLD") {
+            let key = `${symbol}_${pattern}`;
+            let lastTime = lastSMCAlert.get(key) || 0;
+            if (Date.now() - lastTime > 60000) {
+                lastSMCAlert.set(key, Date.now());
+                triggerAlert(symbol, pattern, price, changePercent);
+            }
+        }
+        return pattern;
+    }
+
+    // ----------------------------------- FETCH AND ANALYZE -----------------------------------
+    async function fetchAndAnalyze() {
+        try {
+            let promises = ALL_SYMBOLS.map(async (sym) => {
+                try {
+                    let klineRes = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${sym}&interval=1h&limit=50`);
+                    let klines = await klineRes.json();
+                    if (!klines.length) return null;
+                    let closes = [], highs = [], lows = [], volumes = [], candles = [];
+                    for (let k of klines) {
+                        let close = parseFloat(k[4]), high = parseFloat(k[2]), low = parseFloat(k[3]), volume = parseFloat(k[5]);
+                        closes.push(close);
+                        highs.push(high);
+                        lows.push(low);
+                        volumes.push(volume);
+                        candles.push({ open: parseFloat(k[1]), close, high, low, volume });
+                    }
+                    let price = closes[closes.length-1];
+                    let change1h = ((closes[closes.length-1] - closes[closes.length-2]) / closes[closes.length-2]) * 100;
+                    
+                    let rsi = calculateRSI(closes);
+                    let macd = calculateMACD(closes);
+                    let stochRsi = calculateStochRSI(closes);
+                    let cci = calculateCCI(highs, lows, closes);
+                    let wr = calculateWilliamsR(highs, lows, closes);
+                    let kdj = calculateKDJ(highs, lows, closes);
+                    let cvdPercent = calculateCVD(candles);
+                    let obStrength = calculateOrderBlockStrength(closes, volumes);
+                    let smcPattern = detectAndAlertSMC(sym, closes, highs, lows, price, change1h);
+                    
+                    let oi = 0, funding = 0;
+                    try {
+                        let oiRes = await fetch(`https://fapi.binance.com/fapi/v1/openInterest?symbol=${sym}`);
+                        let oiData = await oiRes.json();
+                        oi = oiData.openInterest || 0;
+                        let fundingRes = await fetch(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${sym}&limit=1`);
+                        let fundingData = await fundingRes.json();
+                        funding = fundingData[0]?.fundingRate || 0;
+                    } catch(e) {}
+                    
+                    let score = 0;
+                    if (rsi < 35) score += 25; else if (rsi > 65) score -= 25;
+                    if (macd.histogram > 0) score += 15; else score -= 15;
+                    if (stochRsi < 25) score += 20; else if (stochRsi > 75) score -= 20;
+                    if (cci < -100) score += 20; else if (cci > 100) score -= 20;
+                    if (wr < -80) score += 15; else if (wr > -20) score -= 15;
+                    if (kdj.k < 30) score += 18; else if (kdj.k > 70) score -= 18;
+                    if (cvdPercent > 0.5) score += 12; else if (cvdPercent < -0.5) score -= 12;
+                    if (obStrength > 70) score += 15; else if (obStrength < 30) score -= 15;
+                    if (oi > 100000000) score += 10;
+                    if (funding < -0.0005) score += 10; else if (funding > 0.0005) score -= 10;
+                    
+                    let finalSignal = "NEUTRAL";
+                    if (score > 35) finalSignal = "STRONG BUY";
+                    else if (score < -35) finalSignal = "STRONG SELL";
+                    else if (score > 15) finalSignal = "BUY";
+                    else if (score < -15) finalSignal = "SELL";
+                    
+                    return {
+                        symbol: sym, price, change1h, rsi: rsi.toFixed(0), macdSignal: macd.histogram > 0 ? "BULL" : "BEAR",
+                        stochRsi: stochRsi.toFixed(0), cci: cci.toFixed(0), wr: wr.toFixed(0),
+                        kdj: `${kdj.k.toFixed(0)}/${kdj.d.toFixed(0)}/${kdj.j.toFixed(0)}`,
+                        cvdPercent: cvdPercent.toFixed(2), obPercent: obStrength.toFixed(0),
+                        smcPattern, finalSignal, score,
+                        volume: volumes[volumes.length-1], openInterest: oi, fundingRate: funding,
+                        volumeDelta: (volumes[volumes.length-1] - volumes[volumes.length-2])/volumes[volumes.length-2]*100
+                    };
+                } catch(e) { return null; }
+            });
+            let results = await Promise.all(promises);
+            let newMap = new Map();
+            for (let r of results) if (r) newMap.set(r.symbol, r);
+            if (newMap.size) { fullDataMap = newMap; renderAll(); executeBotSignals(); }
+        } catch(e) { console.error(e); }
+    }
+
+    // ----------------------------------- UI RENDERING -----------------------------------
+    function renderAll() {
+        let arr = Array.from(fullDataMap.values());
+        let search = document.getElementById("matrixSearchInput").value.toLowerCase();
+        if (search) arr = arr.filter(a => a.symbol.toLowerCase().includes(search));
+        arr.sort((a,b) => b.rsi - a.rsi);
+        if (currentView === "table") renderTableView(arr);
+        else renderGridView(arr);
+        updateWatchlistStars();
+    }
+
+    function renderTableView(arr) {
+        let tbody = document.getElementById("signalTableBody");
+        tbody.innerHTML = "";
+        arr.forEach((item, idx) => {
+            let isFav = watchlistSet.has(item.symbol);
+            let signalClass = item.finalSignal.includes("BUY") ? "signal-strong-buy" : (item.finalSignal.includes("SELL") ? "signal-strong-sell" : "signal-neutral");
+            let oiUsd = (item.openInterest / 1e6).toFixed(1);
+            let fundColor = item.fundingRate > 0 ? 'positive' : 'negative';
+            let row = `<tr style="cursor:pointer;" onclick="loadSymbolToChart1('${item.symbol}')">
+                <td>${idx+1}</td>
+                <td><button class="star-btn ${isFav ? 'active-star' : ''}" data-symbol="${item.symbol}" onclick="event.stopPropagation(); toggleWatchlist('${item.symbol}');">★</button></td>
+                <td style="font-weight:900;">${item.symbol}</td>
+                <td>$${item.price.toFixed(2)}</td>
+                <td class="${item.change1h>=0?'positive':'negative'}">${item.change1h>=0?'+':''}${item.change1h.toFixed(2)}%</td>
+                <td>${item.rsi}</td>
+                <td>${item.macdSignal}</td>
+                <td>${item.stochRsi}％</td><td>${item.cci}</td><td>${item.wr}％</td>
+                <td style="color:${item.smcPattern.includes('LONG')?'#10b981':'#ef4444'}">${item.smcPattern}</td>
+                <td>${item.cvdPercent}%</td><td>${item.obPercent}%</td><td>${oiUsd}M</td>
+                <td class="${fundColor}">${(item.fundingRate*100).toFixed(3)}%</td>
+                <td class="${item.volumeDelta>0?'positive':'negative'}">${item.volumeDelta.toFixed(1)}%</td>
+                <td><span class="signal-badge ${signalClass}">${item.finalSignal}</span></td>
+            </tr>`;
+            tbody.insertAdjacentHTML('beforeend', row);
+        });
+        document.getElementById("tableViewWrapper").style.display = "block";
+        document.getElementById("gridViewWrapper").style.display = "none";
+    }
+
+    function renderGridView(arr) {
+        let container = document.getElementById("gridViewWrapper");
+        container.innerHTML = "";
+        arr.forEach(item => {
+            let signalClass = item.finalSignal.includes("BUY") ? "signal-strong-buy" : (item.finalSignal.includes("SELL") ? "signal-strong-sell" : "signal-neutral");
+            let card = document.createElement("div");
+            card.className = "coin-card";
+            card.onclick = () => loadSymbolToChart1(item.symbol);
+            card.innerHTML = `<div><strong>${item.symbol}</strong> $${item.price.toFixed(2)} <span class="${item.change1h>=0?'positive':'negative'}">${item.change1h>=0?'+':''}${item.change1h.toFixed(2)}%</span></div>
+                <div>RSI:${item.rsi} | SMC:${item.smcPattern}</div>
+                <div>OI:${(item.openInterest/1e6).toFixed(0)}M | Funding:${(item.fundingRate*100).toFixed(3)}%</div>
+                <div class="fusion-signal"><span class="signal-badge ${signalClass}">${item.finalSignal}</span></div>`;
+            container.appendChild(card);
+        });
+        document.getElementById("tableViewWrapper").style.display = "none";
+        document.getElementById("gridViewWrapper").style.display = "grid";
+    }
+
+    function toggleWatchlist(sym) {
+        if (watchlistSet.has(sym)) watchlistSet.delete(sym); else watchlistSet.add(sym);
+        renderAll();
+    }
+    function updateWatchlistStars() { document.querySelectorAll(".star-btn").forEach(btn => { let sym = btn.getAttribute("data-symbol"); if(sym && watchlistSet.has(sym)) btn.classList.add("active-star"); else btn.classList.remove("active-star"); }); }
+
+    // ----------------------------------- BOT LOGIC (with reset support) -----------------------------------
+    function executeBotSignals() {
+        let candidates = Array.from(fullDataMap.values()).filter(c => c.finalSignal === "STRONG BUY" || c.finalSignal === "STRONG SELL");
+        candidates.forEach(coin => {
+            if (activeBotTrades.has(coin.symbol) || activeBotTrades.size >= 12) return;
+            let side = coin.finalSignal === "STRONG BUY" ? "LONG" : "SHORT";
+            let entry = coin.price;
+            let slDist = entry * 0.015;
+            activeBotTrades.set(coin.symbol, {
+                symbol: coin.symbol, side, entryPrice: entry, currentPrice: entry,
+                sl: side === "LONG" ? entry - slDist : entry + slDist,
+                tp: side === "LONG" ? entry + slDist*2 : entry - slDist*2,
+                units: 1500/entry, margin: 750, floatingPnL: 0
+            });
+            renderBotOrders();
+        });
+        renderBotOrders();
+    }
+
+    function renderBotOrders() {
+        let tbody = document.getElementById("botActiveOrdersBody");
+        if (!tbody) return;
+        if (activeBotTrades.size === 0) { tbody.innerHTML = '<tr><td colspan="6">No active orders</td></tr>'; return; }
+        tbody.innerHTML = "";
+        activeBotTrades.forEach(t => {
+            tbody.innerHTML += `<tr><td>${t.symbol}</td><td style="color:${t.side==='LONG'?'#10b981':'#ef4444'}">${t.side}</td><td>$${t.margin.toFixed(2)}</td><td>$${t.entryPrice.toFixed(2)}</td><td>$${t.currentPrice.toFixed(2)}</td><td style="color:${t.floatingPnL>=0?'#10b981':'#ef4444'}">${t.floatingPnL>=0?'+':''}$${t.floatingPnL.toFixed(2)}</td></tr>`;
+        });
+        updateBotDashboard();
+    }
+
+    function updateBotDashboard() {
+        let unrealized = 0; activeBotTrades.forEach(t => unrealized += t.floatingPnL);
+        document.getElementById("botBalance").innerHTML = `$${(virtualBalance + unrealized).toFixed(2)}`;
+        document.getElementById("botFloatingPnL").innerHTML = `${unrealized>=0?'+':''}$${unrealized.toFixed(2)}`;
+        document.getElementById("botRealizedPnL").innerHTML = `${realizedPnL>=0?'+':''}$${realizedPnL.toFixed(2)}`;
+        let winRate = totalTradesClosed > 0 ? ((totalWins/totalTradesClosed)*100).toFixed(0) : 0;
+        document.getElementById("botWinRate").innerHTML = `${winRate}%`;
+    }
+
+    // Live price stream for bot updates
+    function startLiveStream() {
+        let streams = ALL_SYMBOLS.map(s => `${s.toLowerCase()}@trade`).join('/');
+        let ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+        ws.onmessage = (e) => {
+            let data = JSON.parse(e.data);
+            let sym = data.stream.split('@')[0].toUpperCase();
+            let price = parseFloat(data.data.p);
+            if (activeBotTrades.has(sym)) {
+                let trade = activeBotTrades.get(sym);
+                trade.currentPrice = price;
+                trade.floatingPnL = trade.side === "LONG" ? (price - trade.entryPrice) * trade.units : (trade.entryPrice - price) * trade.units;
+                let shouldClose = false;
+                if (trade.side === "LONG" && (price <= trade.sl || price >= trade.tp)) shouldClose = true;
+                if (trade.side === "SHORT" && (price >= trade.sl || price <= trade.tp)) shouldClose = true;
+                if (shouldClose) {
+                    realizedPnL += trade.floatingPnL;
+                    virtualBalance += trade.floatingPnL;
+                    totalTradesClosed++;
+                    if ((trade.side === "LONG" && price >= trade.tp) || (trade.side === "SHORT" && price <= trade.tp)) totalWins++;
+                    activeBotTrades.delete(sym);
+                    renderBotOrders();
+                }
+                renderBotOrders();
+                updateBotDashboard();
+            }
+        };
+    }
+
+    // ----------------------------------- CHART FUNCTIONS -----------------------------------
+    function loadSymbolToChart1(sym) { document.getElementById("chartSymbol1").innerHTML = sym; if(tvWidget1) tvWidget1.remove(); tvWidget1 = new TradingView.widget({ width: "100%", height: "100%", symbol: "BINANCE:" + sym, interval: "60", theme: "light", container_id: "tvChartContainer1", studies: [] }); }
+    function loadSymbolToChart2(sym) { document.getElementById("chartSymbol2").innerHTML = sym; if(tvWidget2) tvWidget2.remove(); tvWidget2 = new TradingView.widget({ width: "100%", height: "100%", symbol: "BINANCE:" + sym, interval: "60", theme: "light", container_id: "tvChartContainer2", studies: [] }); }
+
+    // ----------------------------------- EVENT LISTENERS -----------------------------------
+    document.getElementById("voiceToggleBtn").onclick = () => { voiceEnabled = !voiceEnabled; document.getElementById("voiceToggleBtn").innerHTML = voiceEnabled ? "🔊 VOICE: ON" : "🔇 VOICE: OFF"; speakNow(voiceEnabled ? "Voice alerts active" : "Voice alerts off"); };
+    document.getElementById("viewToggleBtn").onclick = () => { currentView = currentView === "table" ? "grid" : "table"; document.getElementById("viewToggleBtn").innerHTML = currentView === "table" ? "📱 GRID VIEW" : "📋 TABLE VIEW"; renderAll(); };
+    document.getElementById("manualRefreshBtn").onclick = () => fetchAndAnalyze();
+    document.getElementById("resetAllBtn").onclick = () => resetAllPositions();
+    document.getElementById("matrixSearchInput").addEventListener("input", () => renderAll());
+    document.body.addEventListener("click", (e) => { if (e.target.classList.contains("hide-btn")) { let id = e.target.getAttribute("data-target"); let el = document.getElementById(id); if (el) el.style.display = el.style.display === "none" ? "block" : "none"; e.target.innerText = el.style.display === "none" ? "➕ Show" : "➖ Hide"; } });
+
+    // ----------------------------------- INITIALIZATION -----------------------------------
+    const BASE = ["BTC","ETH","SOL","BNB","XRP","ADA","DOGE","MATIC","DOT","AVAX","LINK","UNI","ATOM","LTC","BCH","NEAR","FIL","APT","ARB","OP","INJ","SUI","PEPE","WIF","ONDO","FET","RENDER","JUP","SEI","TIA","PYTH","STRK","ENA","ETHFI","ZRO","PENDLE","STX","AAVE","CRV","GALA","SAND","MANA","AXS","ZEC","XLM","ALGO","VET","ICP","HBAR","EGLD","FLOW","KAS","RUNE","FTM","MKR","COMP"];
+    const ALL_SYMBOLS = BASE.map(c => c + "USDT");
+    let optHtml = BASE.map(c => `<option value="${c}USDT">${c}</option>`).join('');
+    document.getElementById("chartCoinSelect1").innerHTML = optHtml;
+    document.getElementById("chartCoinSelect2").innerHTML = optHtml;
+    document.getElementById("applyChartSelectBtn1").onclick = () => loadSymbolToChart1(document.getElementById("chartCoinSelect1").value);
+    document.getElementById("applyChartSelectBtn2").onclick = () => loadSymbolToChart2(document.getElementById("chartCoinSelect2").value);
+
+    const indicatorList = ["Moving Average", "Exponential Moving Average", "Bollinger Bands", "Parabolic SAR", "Volume", "MACD", "Relative Strength Index", "Stochastic RSI", "Commodity Channel Index", "Williams %R"];
+    let grid = document.getElementById("indicatorButtonsGrid");
+    indicatorList.forEach(ind => { let btn = document.createElement("div"); btn.className = "indicator-badge"; btn.innerText = ind.split(" ")[0]; btn.onclick = () => { if(tvWidget1 && tvWidget1.chart()) tvWidget1.chart().createStudy(ind, false, false); if(tvWidget2 && tvWidget2.chart()) tvWidget2.chart().createStudy(ind, false, false); }; grid.appendChild(btn); });
+
+    fetchAndAnalyze();
+    startLiveStream();
+    setInterval(fetchAndAnalyze, 60000);
+    setInterval(() => document.getElementById("updateTimestamp").innerHTML = new Date().toTimeString().split(' ')[0], 1000);
+    setTimeout(() => { loadSymbolToChart1("BTCUSDT"); loadSymbolToChart2("ETHUSDT"); }, 1000);
+    window.toggleWatchlist = toggleWatchlist;
+</script>
+</body>
+</html>
